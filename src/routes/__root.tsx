@@ -1,28 +1,9 @@
-import {
-  createRootRouteWithContext,
-  HeadContent,
-  Scripts,
-  useRouteContext,
-} from '@tanstack/react-router'
-import { CommandMenu } from '@/components/cmdk'
-import { NotFound } from '@/components/common/404'
-import { LanguageProvider } from '@/components/language/provider'
-import { Player } from '@/components/player'
-import { ThemeProvider } from '@/components/theme/provider'
-import { site } from '@/config/index'
-import { env } from '@/env'
-import {
-  defaultLocale,
-  detectLocale,
-  isValidLocale,
-  type Locale,
-} from '@/i18n/config'
-import appCss from '@/styles/globals.css?url'
-import '@/styles/view-transition.css'
-import '@vidstack/react/player/styles/base.css'
-import '@vidstack/react/player/styles/default/theme.css'
-import '@vidstack/react/player/styles/default/layouts/audio.css'
-import { NoiseBg } from '@/components/common/noise-bg'
+import { createRootRouteWithContext } from '@tanstack/react-router'
+import { detectLocale } from '@/app/i18n/config'
+import appCss from '@/app/styles/globals.css?url'
+import { RootDocument } from '@/app/ui/root-document'
+import { NotFound } from '@/pages/not-found'
+import { site } from '@/shared/config/site'
 
 interface MyRouterContext {
   detectedLocale?: string
@@ -95,64 +76,3 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
   notFoundComponent: NotFound,
   shellComponent: RootDocument,
 })
-
-function RootDocument({ children }: { children: React.ReactNode }) {
-  const context = useRouteContext({ from: '__root__' })
-  const detectedLocaleRaw = (context?.detectedLocale as string) || defaultLocale
-  const detectedLocale: Locale = isValidLocale(detectedLocaleRaw)
-    ? detectedLocaleRaw
-    : defaultLocale
-
-  return (
-    <html
-      lang={detectedLocale}
-      className={`theme-${site.themeColor}`}
-      suppressHydrationWarning
-    >
-      <head>
-        <HeadContent />
-        <script
-          // biome-ignore lint/security/noDangerouslySetInnerHtml: needed for theme initialization
-          dangerouslySetInnerHTML={{
-            __html: `
-              (function() {
-                try {
-                  const theme = localStorage.getItem('vite-ui-theme') || 'dark';
-                  const root = document.documentElement;
-                  root.classList.remove('light', 'dark');
-                  if (theme === 'system') {
-                    const systemTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-                    root.classList.add(systemTheme);
-                  } else {
-                    root.classList.add(theme);
-                  }
-                } catch (e) {}
-              })();
-            `,
-          }}
-        />
-        {env.VITE_UMAMI_SCRIPT && env.VITE_UMAMI_WEBSITE_ID && (
-          <script
-            defer
-            src={env.VITE_UMAMI_SCRIPT}
-            data-website-id={env.VITE_UMAMI_WEBSITE_ID}
-          />
-        )}
-      </head>
-      <body suppressHydrationWarning>
-        <LanguageProvider language={detectedLocale}>
-          <ThemeProvider
-            defaultTheme='system'
-            storageKey='vite-ui-theme'
-          >
-            {children}
-            <Player />
-            <CommandMenu />
-            <NoiseBg />
-          </ThemeProvider>
-        </LanguageProvider>
-        <Scripts />
-      </body>
-    </html>
-  )
-}

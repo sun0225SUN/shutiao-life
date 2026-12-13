@@ -1,22 +1,30 @@
 import { createFileRoute, notFound } from '@tanstack/react-router'
-import { EpisodeDetail } from '@/components/episodes/detail'
-import { PodcastLayout } from '@/components/podcast/layout'
-import { site } from '@/config/index'
-import { getEpisodes, getPodcast, mergePodcastInfo } from '@/lib/podcast'
-import { podcastStore, setPodcastInfo } from '@/stores/podcast-store'
+import {
+  getEpisodes,
+  getPodcast,
+  mergePodcastInfo,
+} from '@/entities/podcast/feed'
+import { EpisodePage } from '@/pages/episode'
+import { site } from '@/shared/config/site'
 
 export const Route = createFileRoute('/episodes/$episodeId')({
-  component: EpisodePage,
+  component: EpisodeRoute,
   loader: async ({ params }) => {
     const episodes = await getEpisodes()
     const rssInfo = await getPodcast()
     const podcastInfo = mergePodcastInfo(rssInfo)
-    setPodcastInfo(podcastInfo)
-    const episode = episodes.find((ep) => ep.id === params.episodeId)
-    if (!episode) {
+    const index = episodes.findIndex(
+      (episode) => episode.id === params.episodeId,
+    )
+    if (index === -1) {
       throw notFound()
     }
-    return { episode, podcastInfo }
+    return {
+      episode: episodes[index],
+      podcastInfo,
+      previousEpisode: episodes[index + 1],
+      nextEpisode: episodes[index - 1],
+    }
   },
   head: ({ loaderData }) => {
     const episode = loaderData?.episode
@@ -102,16 +110,6 @@ export const Route = createFileRoute('/episodes/$episodeId')({
   },
 })
 
-function EpisodePage() {
-  const { episode, podcastInfo } = Route.useLoaderData()
-
-  if (podcastInfo && podcastStore.state.podcastInfo !== podcastInfo) {
-    setPodcastInfo(podcastInfo)
-  }
-
-  return (
-    <PodcastLayout>
-      <EpisodeDetail episode={episode} />
-    </PodcastLayout>
-  )
+function EpisodeRoute() {
+  return <EpisodePage {...Route.useLoaderData()} />
 }

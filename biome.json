@@ -8,17 +8,19 @@
   "files": {
     "ignoreUnknown": false,
     "includes": [
-      "**/src/**/*",
-      "**/.vscode/**/*",
-      "**/index.html",
-      "**/vite.config.js",
-      "!**/src/routeTree.gen.ts",
-      "!**/src/styles.css",
-      "!**/src/styles/player.css",
-      "!src/components/ui"
+      "src/**",
+      ".vscode/**",
+      "vite.config.ts",
+      "!src/routeTree.gen.ts"
     ]
   },
-  "assist": { "actions": { "source": { "organizeImports": "on" } } },
+  "assist": {
+    "actions": {
+      "source": {
+        "organizeImports": "on"
+      }
+    }
+  },
   "linter": {
     "enabled": true,
     "rules": {
@@ -30,12 +32,9 @@
         "noImportantStyles": "off"
       },
       "nursery": {
-        "useSortedClasses": {
+        "useTailwindSortedClasses": {
           "level": "warn",
-          "fix": "safe",
-          "options": {
-            "functions": ["clsx", "cva", "cn"]
-          }
+          "fix": "safe"
         }
       },
       "suspicious": {
@@ -49,7 +48,7 @@
       "style": {
         "noNonNullAssertion": "off"
       },
-      "recommended": true
+      "preset": "recommended"
     }
   },
   "formatter": {
@@ -83,5 +82,9 @@
     "parser": {
       "tailwindDirectives": true
     }
+  },
+  "tailwind": {
+    "mergeFunctions": ["clsx", "cn"],
+    "variantFunctions": ["cva"]
   }
 }

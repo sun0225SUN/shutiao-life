@@ -1,27 +1,24 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { z } from 'zod'
-import { Podcast } from '@/components/podcast'
-import { site } from '@/config/index'
-import { getEpisodes, getPodcast, mergePodcastInfo } from '@/lib/podcast'
 import {
-  podcastStore,
-  setEpisodes,
-  setPodcastInfo,
-} from '@/stores/podcast-store'
+  getEpisodes,
+  getPodcast,
+  mergePodcastInfo,
+} from '@/entities/podcast/feed'
+import { HomePage } from '@/pages/home'
+import { site } from '@/shared/config/site'
 
 const searchSchema = z.object({
   page: z.number().int().positive().optional(),
 })
 
 export const Route = createFileRoute('/')({
-  component: App,
+  component: HomeRoute,
   validateSearch: searchSchema,
   loader: async () => {
     const episodes = await getEpisodes()
     const rssInfo = await getPodcast()
     const podcastInfo = mergePodcastInfo(rssInfo)
-    setPodcastInfo(podcastInfo)
-    setEpisodes(episodes)
     return { episodes, podcastInfo }
   },
   head: ({ loaderData }) => {
@@ -92,21 +89,14 @@ export const Route = createFileRoute('/')({
   },
 })
 
-function App() {
+function HomeRoute() {
   const { episodes, podcastInfo } = Route.useLoaderData()
-  const search = Route.useSearch()
-  const page = search.page || 1
-
-  if (podcastInfo && podcastStore.state.podcastInfo !== podcastInfo) {
-    setPodcastInfo(podcastInfo)
-  }
-  if (episodes && podcastStore.state.episodes !== episodes) {
-    setEpisodes(episodes)
-  }
+  const { page = 1 } = Route.useSearch()
 
   return (
-    <Podcast
+    <HomePage
       episodes={episodes}
+      podcastInfo={podcastInfo}
       currentPage={page}
     />
   )
