@@ -1,5 +1,11 @@
 pre-commit:
   commands:
+    tailwind-fix:
+      priority: 1
+      glob: "*.{tsx,jsx,html,vue,svelte,astro}"
+      run: bun run tailwind:lint --fix {staged_files}
+      stage_fixed: true
+
     format-staged:
       glob: "*.{js,cjs,mjs,jsx,ts,cts,mts,tsx,json,jsonc,css}"
       exclude: "src/routeTree.gen.ts"

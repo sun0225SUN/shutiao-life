@@ -8,7 +8,7 @@ Use Bun for dependency installation and project scripts. Use `@/` for imports fr
 - When splitting a large working tree across several commits, show the proposed headers and bullet lists and get confirmation before staging or committing.
 - Stage the intended changes and review them with `git diff --cached`. Keep unrelated edits, secrets, and `.env` files out of commits.
 - Agents write messages and commit non-interactively. Human contributors can run `bun run cz` for the cz-git prompt.
-- Use Lefthook on normal Git commands. Before committing, Biome formats supported staged files and Lefthook re-stages the fixes. Commitlint checks messages, and the pre-push hook runs the TypeScript check.
+- Use Lefthook on normal Git commands. Before committing, Tailwind Lint fixes classes in supported staged files, then Biome formats them and Lefthook re-stages the fixes. Commitlint checks messages, and the pre-push hook runs the TypeScript check.
 - Keep each commit focused on one independently revertible change. Put foundational commits first, group small changes that serve the same outcome, and keep a file's related edits together.
 
 ## Commit message format
